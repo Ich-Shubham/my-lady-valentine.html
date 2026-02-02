@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For My Lady 💖</title>
+
+<style>
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #ffb3c6, #ffe6eb);
+  font-family: "Comic Sans MS", cursive;
+  text-align: center;
+  color: #c9184a;
+}
+
+#desktopBlock {
+  display: none;
+  padding: 40px;
+  font-size: 22px;
+}
+
+canvas {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  margin-top: 10px;
+}
+
+#msg {
+  font-size: 18px;
+  margin: 10px;
+  padding: 0 15px;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,182,193,0.96);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-size: 26px;
+  z-index: 10;
+}
+
+button {
+  margin-top: 18px;
+  padding: 14px 30px;
+  border: none;
+  border-radius: 28px;
+  background: #ff4d6d;
+  color: white;
+  font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="desktopBlock">
+  💕 This surprise is meant for iPhone 📱  
+</div>
+
+<h2>💖 For My Lady 💖</h2>
+<canvas id="game" width="300" height="300"></canvas>
+<div id="msg">Swipe gently, My Lady 💕</div>
+
+<div id="overlay">
+  <h2>My Lady… 💍❤️</h2>
+  <p>
+    Every heart led me to you.<br>
+    Will you be my Valentine?
+  </p>
+  <button>Yes, always 💖</button>
+</div>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_6c3fa9e7b1.mp3">
+</audio>
+
+<script>
+const isMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+if (!isMobile) {
+  document.body.innerHTML =
+    "<div id='desktopBlock'>💕 Please open this on iPhone 📱</div>";
+}
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const msg = document.getElementById("msg");
+const overlay = document.getElementById("overlay");
+const music = document.getElementById("music");
+
+const size = 20;
+let snake = [{x: 140, y: 140}];
+let dir = "RIGHT";
+let food = spawn();
+let score = 0;
+let musicStarted = false;
+
+const notes = [
+  "My Lady, you make my heart smile ❤️",
+  "Every moment with you feels right 💕",
+  "You are my peace 🌹",
+  "My heart chose you 💍",
+  "Forever is you 💖"
+];
+
+function spawn() {
+  return {
+    x: Math.floor(Math.random() * 15) * size,
+    y: Math.floor(Math.random() * 15) * size
+  };
+}
+
+function drawHeart(x, y) {
+  ctx.font = "18px serif";
+  ctx.fillText("❤️", x + 1, y + 17);
+}
+
+let startX = 0, startY = 0;
+
+canvas.addEventListener("touchstart", e => {
+  startX = e.touches[0].clientX;
+  startY = e.touches[0].clientY;
+
+  if (!musicStarted) {
+    music.play();
+    musicStarted = true;
+  }
+});
+
+canvas.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - startX;
+  const dy = e.changedTouches[0].clientY - startY;
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    dir = dx > 0 ? "RIGHT" : "LEFT";
+  } else {
+    dir = dy > 0 ? "DOWN" : "UP";
+  }
+});
+
+function game() {
+  ctx.clearRect(0,0,300,300);
+
+  snake.forEach(s => drawHeart(s.x, s.y));
+  drawHeart(food.x, food.y);
+
+  let head = {...snake[0]};
+  if (dir === "LEFT") head.x -= size;
+  if (dir === "RIGHT") head.x += size;
+  if (dir === "UP") head.y -= size;
+  if (dir === "DOWN") head.y += size;
+
+  head.x = (head.x + 300) % 300;
+  head.y = (head.y + 300) % 300;
+
+  if (head.x === food.x && head.y === food.y) {
+    score++;
+    food = spawn();
+    msg.textContent = notes[score % notes.length];
+
+    if (score === 6) overlay.style.display = "flex";
+  } else {
+    snake.pop();
+  }
+
+  snake.unshift(head);
+}
+
+setInterval(game, 170);
+</script>
+
+</body>
+</html>
